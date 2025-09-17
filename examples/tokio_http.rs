@@ -3,7 +3,7 @@ use nom::{
     bytes::streaming::{tag, take_until},
     character::streaming::space0,
     combinator::map_res,
-    IResult,
+    IResult, Parser,
 };
 use nom_bufreader::async_bufreader::BufReader;
 use nom_bufreader::{AsyncParse, Error};
@@ -13,11 +13,12 @@ use tokio_util::compat::TokioAsyncReadCompatExt;
 fn method(i: &[u8]) -> IResult<&[u8], String, ()> {
     map_res(alt((tag("GET"), tag("POST"), tag("HEAD"))), |s| {
         from_utf8(s).map(|s| s.to_string())
-    })(i)
+    })
+    .parse(i)
 }
 
 fn path(i: &[u8]) -> IResult<&[u8], String, ()> {
-    map_res(take_until(" "), |s| from_utf8(s).map(|s| s.to_string()))(i)
+    map_res(take_until(" "), |s| from_utf8(s).map(|s| s.to_string())).parse(i)
 }
 
 fn space(i: &[u8]) -> IResult<&[u8], (), ()> {

@@ -104,13 +104,13 @@ impl<E> From<io::Error> for Error<E> {
 pub trait Parse<O, E, P> {
     fn parse(&mut self, p: P) -> Result<O, Error<E>>
     where
-        for<'a> P: Parser<&'a [u8], O, E>;
+        for<'a> P: Parser<&'a [u8], Output = O, Error = E>;
 }
 
 impl<R: Read, O, E, P> Parse<O, E, P> for std::io::BufReader<R> {
     fn parse(&mut self, mut p: P) -> Result<O, Error<E>>
     where
-        for<'a> P: Parser<&'a [u8], O, E>,
+        for<'a> P: Parser<&'a [u8], Output = O, Error = E>,
     {
         loop {
             let opt =
@@ -143,7 +143,7 @@ impl<R: Read, O, E, P> Parse<O, E, P> for std::io::BufReader<R> {
 impl<R: Read, O, E, P> Parse<O, E, P> for bufreader::BufReader<R> {
     fn parse(&mut self, mut p: P) -> Result<O, Error<E>>
     where
-        for<'a> P: Parser<&'a [u8], O, E>,
+        for<'a> P: Parser<&'a [u8], Output = O, Error = E>,
     {
         let mut eof = false;
         let mut error = None;
@@ -195,7 +195,7 @@ impl<R: Read, O, E, P> Parse<O, E, P> for bufreader::BufReader<R> {
 pub trait AsyncParse<O, E, P> {
     async fn parse(&mut self, p: P) -> Result<O, Error<E>>
     where
-        for<'a> P: Parser<&'a [u8], O, E> + Send + 'async_trait;
+        for<'a> P: Parser<&'a [u8], Output = O, Error = E> + Send + 'async_trait;
 }
 
 #[cfg(feature = "async")]
@@ -203,7 +203,7 @@ pub trait AsyncParse<O, E, P> {
 impl<R: AsyncRead + Unpin + Send, O: Send, E, P> AsyncParse<O, E, P> for BufReader<R> {
     async fn parse(&mut self, mut p: P) -> Result<O, Error<E>>
     where
-        for<'a> P: Parser<&'a [u8], O, E> + Send + 'async_trait,
+        for<'a> P: Parser<&'a [u8], Output = O, Error = E> + Send + 'async_trait,
     {
         loop {
             let opt =
@@ -240,7 +240,7 @@ impl<R: AsyncRead + Unpin + Send, O: Send, E, P> AsyncParse<O, E, P>
 {
     async fn parse(&mut self, mut p: P) -> Result<O, Error<E>>
     where
-        for<'a> P: Parser<&'a [u8], O, E> + Send + 'async_trait,
+        for<'a> P: Parser<&'a [u8], Output = O, Error = E> + Send + 'async_trait,
     {
         loop {
             let opt =
